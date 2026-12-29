@@ -13,7 +13,7 @@
   --act: #0072C9;
   --soft: #F5F8FC;
 }
-.ma .db-content { max-width: 1184px; }
+.ma .db-content { max-width: none; padding-left: 32px; padding-right: 32px; }
 .ma ul, .ma ol, .ma dl { margin: 0; padding: 0; list-style: none; }
 .ma dd { margin: 0; }
 .ma small { font-size: inherit; }
@@ -738,4 +738,16 @@ input:checked ~ .ma-rules-ic { background: var(--blue); color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ma *, .ma-modal * { animation: none !important; transition: none !important; }
+}
+
+/* Wide screens: the page fills the width, so give the busy parts the extra room */
+@media (min-width: 1600px) {
+  .ma-board-main { grid-template-columns: minmax(0, 1fr) 420px; gap: 20px; }
+  .ma-col-track { max-width: 52px; height: 290px; border-radius: 26px; }
+  .ma-col-fill { border-radius: 22px; }
+  .ma-here ul { max-height: 268px; }
+  .ma-attn li { grid-template-columns: 38px minmax(0, 1fr) minmax(0, 260px) 76px; }
+  .ma-work { grid-template-columns: 380px minmax(0, 1fr); }
+  .ma-setup { grid-template-columns: 440px minmax(0, 1fr); }
+  .ma-prog > span { width: 96px; }
 }
