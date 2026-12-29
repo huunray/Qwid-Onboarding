@@ -1,0 +1,447 @@
+/* ============================================================
+   QWID — Account setup
+   Sits between Get started and the business onboarding, in the
+   same shell (sidebar stepper + illustration, centred column,
+   docked actions). Most pieces reuse the product styles; this
+   file only adds what setup needs: code boxes, address
+   suggestions, the password meter and the success states.
+   ============================================================ */
+
+/* one screen at a time */
+html:not(.is-setup) #setupApp { display: none; }
+html.is-setup #kybApp { display: none; }
+
+/* the ring gradient lives in this screen's own SVG */
+#setupApp .m-ring-fill { stroke: url(#acsRingGrad); }
+#setupApp .m-seg { height: 18px; display: flex; align-items: center; }
+#acsSegs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* stepper rows the person can jump back to */
+.acs-stepper .step.is-reachable { cursor: pointer; }
+
+/* toasts clear the docked action bar */
+html.is-setup .su-toast-host { bottom: 92px; }
+
+/* ---------- Hub & security route cards ---------- */
+.acs-routes { margin-top: 4px; }
+.acs-status {
+  align-self: flex-start;
+  margin-top: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748B;
+}
+.acs-status.is-done { background: #DEF7EC; color: #0E7C5C; }
+.acs-status.is-progress { background: #E4F1FF; color: #0078E0; }
+.acs-sheet-pin { letter-spacing: 1px; }
+
+/* ---------- Business information ---------- */
+.acs-form { margin-top: 0; }
+.acs-grid { margin-top: 18px; }
+.acs-span { grid-column: 1 / -1; }
+
+/* the country picker's lead shows the ISO code (no flag set for every country) */
+.acs-code {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .6px;
+  color: var(--blue-dark);
+}
+.acs-country .country-list { max-height: 280px; overflow-y: auto; }
+
+/* inline validation */
+.field.has-error .input,
+.field.has-error .combo-btn { border-color: #E07070 !important; box-shadow: 0 0 0 3px rgba(209, 67, 67, .1); }
+.field.has-error > .field-label { color: #C23A3A !important; }
+.acs-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #C23A3A;
+}
+.acs-error svg { flex: 0 0 14px; width: 14px; height: 14px; }
+
+/* address suggestions */
+.acs-address { position: relative; }
+.acs-suggest {
+  position: absolute;
+  top: 62px;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1.5px solid #E1E8F2;
+  border-radius: 14px;
+  box-shadow: 0 22px 48px -12px rgba(16, 40, 80, .22), 0 4px 10px rgba(16, 40, 80, .05);
+}
+.acs-suggest-head {
+  padding: 6px 10px 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: #93A0B7;
+}
+.acs-suggest-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.acs-suggest-opt svg { flex: 0 0 16px; width: 16px; height: 16px; color: #8492AC; }
+.acs-suggest-opt.is-active { background: #F2F7FD; }
+.acs-suggest-opt.is-active svg { color: var(--blue); }
+.acs-suggest-main { display: block; font-size: 14px; font-weight: 600; color: var(--navy); }
+.acs-suggest-sub { display: block; margin-top: 1px; font-size: 12px; color: #7A88A3; }
+.acs-suggest-opt mark { background: none; color: var(--blue); }
+
+/* password fields: show/hide + strength */
+.acs-pass .input { padding-right: 48px; }
+.acs-eye {
+  position: absolute;
+  top: 10px;
+  right: 8px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8492AC;
+  transition: background .15s ease, color .15s ease;
+}
+.acs-eye:hover { background: #F2F6FB; color: var(--navy); }
+.acs-eye svg { width: 18px; height: 18px; }
+.acs-eye.is-on { color: var(--blue); }
+.acs-meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 9px; }
+.acs-meter i { height: 4px; border-radius: 4px; background: #E4EAF3; transition: background .2s ease; }
+.acs-meter[data-level="1"] i:nth-child(-n+1) { background: #E07070; }
+.acs-meter[data-level="2"] i:nth-child(-n+2) { background: #F0A92E; }
+.acs-meter[data-level="3"] i:nth-child(-n+3) { background: #3CB4E8; }
+.acs-meter[data-level="4"] i { background: #12A97B; }
+.acs-pass .helper { margin-top: 6px; }
+
+/* ---------- Verification screens ---------- */
+.acs-verify,
+.acs-done { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.acs-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 18px;
+  border-radius: 18px;
+  background: var(--blue-tint);
+  color: var(--blue);
+  box-shadow: 0 0 0 8px rgba(0, 146, 255, .06);
+}
+.acs-badge svg { width: 27px; height: 27px; }
+.acs-verify .headline,
+.acs-done .headline { margin-top: 0; }
+.acs-verify .subhead strong,
+.acs-done .subhead strong { color: var(--navy); font-weight: 700; }
+.acs-stage {
+  margin-bottom: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748B;
+}
+
+/* code boxes */
+.otp { display: flex; justify-content: center; gap: 10px; margin-top: 4px; }
+.otp input {
+  width: 54px;
+  height: 62px;
+  padding: 0;
+  border: 1.6px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--navy);
+  caret-color: var(--blue);
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.otp input:hover { border-color: #CBD7E8; }
+.otp input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0, 146, 255, .14); }
+.otp input.is-filled { background: #F7FAFE; }
+.otp--pin { gap: 14px; }
+.otp--pin input { width: 62px; height: 66px; font-size: 28px; }
+.otp.is-invalid input { border-color: #E07070; background: #FFF8F8; }
+.otp.is-invalid { animation: acsShake .38s ease; }
+@keyframes acsShake {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+.otp.is-valid input { border-color: #7CD3AE; background: #F1FAF6; }
+
+.acs-otp-error {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 14px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #C23A3A;
+}
+.acs-otp-error svg { width: 16px; height: 16px; }
+.acs-resend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 20px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.acs-link {
+  padding: 0;
+  font-size: inherit;
+  font-weight: 700;
+  color: var(--blue);
+}
+.acs-link:hover { text-decoration: underline; }
+.acs-link:disabled { color: #A3AEC2; cursor: default; text-decoration: none; }
+.acs-timer { font-variant-numeric: tabular-nums; color: #8492AC; }
+.acs-dot { width: 3px; height: 3px; border-radius: 50%; background: #C3CDDC; }
+.acs-pin-toggle { margin-top: 16px; font-size: 13px; }
+
+/* phone number: dial code + number */
+.acs-phone-row {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
+  margin-top: 6px;
+  text-align: left;
+}
+
+/* success state */
+.acs-done-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: #12A97B;
+  color: #fff;
+  box-shadow: 0 0 0 9px rgba(18, 169, 123, .12), 0 12px 26px -8px rgba(18, 169, 123, .5);
+  animation: acsPop .45s cubic-bezier(.34, 1.5, .64, 1);
+}
+.acs-done-mark svg { width: 30px; height: 30px; }
+.acs-done-mark--sm { width: 54px; height: 54px; margin: 0 auto 14px; }
+.acs-done-mark--sm svg { width: 25px; height: 25px; }
+@keyframes acsPop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- Security questions ---------- */
+.acs-questions { display: flex; flex-direction: column; gap: 14px; }
+.acs-q {
+  display: grid;
+  gap: 12px;
+  padding: 16px 16px 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.acs-q-n {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #8492AC;
+}
+
+/* ---------- Success dialogs ---------- */
+.acs-sec-card { text-align: center; }
+.acs-sec-actions { grid-template-columns: minmax(0, 1fr); }
+#acsDoneModal .success-actions a { text-decoration: none; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 520px) {
+  .acs-grid { margin-top: 14px; }
+  .otp { gap: 7px; }
+  .otp input { width: 44px; height: 54px; font-size: 21px; border-radius: 11px; }
+  .otp--pin { gap: 12px; }
+  .otp--pin input { width: 56px; height: 60px; }
+  .acs-phone-row { grid-template-columns: 108px minmax(0, 1fr); gap: 10px; }
+  .acs-verify .headline,
+  .acs-done .headline { text-align: center; }
+  .acs-verify .subhead,
+  .acs-done .subhead { text-align: center; }
+  html.is-setup .su-toast-host { bottom: 88px; }
+}
+
+/* while a field shows an error, its hint steps aside */
+.field.has-error .helper { display: none; }
+
+/* "Your account is ready": main action on top, full width */
+#acsDoneModal .success-actions { grid-template-columns: minmax(0, 1fr); }
+#acsDoneModal .success-actions .btn-continue { order: -1; }
+
+/* no connector below the last step */
+.acs-stepper .step:last-child::before { display: none; }
+
+/* ---------- Change email in place: live availability ---------- */
+.acs-change-box { width: 100%; max-width: 440px; margin-top: 6px; text-align: left; }
+.acs-avail-field .input { padding-right: 48px; }
+.acs-avail-icon {
+  position: absolute;
+  top: 18px;
+  right: 14px;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.acs-avail-icon svg { width: 18px; height: 18px; }
+.acs-avail-field[data-avail="available"] .acs-avail-icon { background: #12A97B; color: #fff; animation: acsPop .35s cubic-bezier(.34, 1.5, .64, 1); }
+.acs-avail-field[data-avail="available"] .acs-avail-icon svg { width: 12px; height: 12px; }
+.acs-avail-field[data-avail="taken"] .acs-avail-icon,
+.acs-avail-field[data-avail="invalid"] .acs-avail-icon { color: #D14343; }
+.acs-avail-field[data-avail="same"] .acs-avail-icon { color: #C98A12; }
+.acs-avail-field[data-avail="available"] .input { border-color: #7CD3AE; }
+.acs-avail-field[data-avail="taken"] .input,
+.acs-avail-field[data-avail="invalid"] .input { border-color: #E07070; box-shadow: 0 0 0 3px rgba(209, 67, 67, .1); }
+.acs-spin {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #D6E4F5;
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: acsSpin .7s linear infinite;
+}
+@keyframes acsSpin { to { transform: rotate(360deg); } }
+
+.acs-avail-msg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+  margin: 8px 0 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #8492AC;
+}
+.acs-avail-msg svg {
+  box-sizing: content-box;
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  padding: 3px;
+  border-radius: 50%;
+  background: #DEF7EC;
+}
+.acs-avail-msg[data-avail="available"] { color: #0E7C5C; }
+.acs-avail-msg[data-avail="taken"],
+.acs-avail-msg[data-avail="invalid"] { color: #C23A3A; }
+.acs-avail-msg[data-avail="same"] { color: #A16B06; }
+.acs-cancel { margin-top: 18px; font-size: 13.5px; }
+
+/* ---------- Phone: compact flag + dialling code ---------- */
+.acs-dial-btn {
+  height: 56px;
+  padding: 0 10px 0 12px;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.acs-dial-flag { display: flex; line-height: 0; }
+.acs-dial-flag .flag-svg { width: 24px; height: 16px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(16, 40, 80, .08); }
+.acs-dial-code { flex: 1 1 auto; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.acs-dial-btn .combo-chev { flex-basis: 15px; width: 15px; height: 15px; }
+.acs-dial-panel { right: auto; width: 300px; max-width: calc(100vw - 32px); }
+.acs-dial-opt-code { flex: 0 0 auto; margin-left: auto; font-size: 13px; font-weight: 600; color: #7A88A3; font-variant-numeric: tabular-nums; }
+.country-opt.is-selected .acs-dial-opt-code { color: var(--blue); }
+
+/* ---------- Phone: where to send the code ---------- */
+.acs-channels { width: 100%; min-width: 0; margin: 22px 0 0; padding: 0; border: 0; text-align: left; }
+.acs-channels-title { margin: 0 0 10px; padding: 0; font-size: 13px; font-weight: 700; color: var(--navy); }
+.acs-channel-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.acs-channel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px 12px 13px;
+  border: 1.6px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.acs-channel:hover { border-color: #CBD7E8; }
+.acs-channel input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+/* radio mark */
+.acs-channel::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 1.6px solid #CBD5E1;
+  border-radius: 50%;
+  background: #fff;
+  transition: border .16s ease;
+}
+.acs-channel-ic {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+}
+.acs-channel-ic svg { width: 17px; height: 17px; }
+.acs-channel-ic--auto { background: var(--blue-tint); color: var(--blue); }
+.acs-channel-ic--sms { background: #EEF2F7; color: #4A5A78; }
+.acs-channel-ic--whatsapp { background: #E4F7EC; color: #1DA851; }
+.acs-channel-ic--telegram { background: #E4F2FB; color: #229ED9; }
+.acs-channel-name { margin-top: 10px; font-size: 13.5px; font-weight: 700; color: var(--navy); }
+.acs-channel-sub { margin-top: 1px; font-size: 11.5px; line-height: 16px; color: #7A88A3; }
+.acs-channel:has(input:checked) {
+  border-color: var(--blue);
+  background: #F5FAFF;
+  box-shadow: 0 0 0 3px rgba(0, 146, 255, .1);
+}
+.acs-channel:has(input:checked)::after { border: 5px solid var(--blue); }
+.acs-channel:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(0, 146, 255, .25); }
+
+@media (max-width: 620px) {
+  .acs-channel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* verification only moves forward: Back is shown, greyed out */
+#setupApp .btn-back:disabled,
+#setupApp .btn-back:disabled:hover {
+  color: #B8C2D3;
+  background: none;
+  cursor: not-allowed;
+  opacity: .7;
+}

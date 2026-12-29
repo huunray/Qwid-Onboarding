@@ -1,0 +1,3 @@
+/* Pricing page: a standalone marketing page, it shares no product stylesheets */
+@import "../pricing.css";
+@import "../no-scrollbars.css";

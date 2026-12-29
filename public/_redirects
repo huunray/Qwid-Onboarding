@@ -1,0 +1,7 @@
+# Clean URLs for the multi-page build (rewrites, not redirects)
+/pricing         /pricing.html         200
+/business-pricing /business-pricing.html 200
+/dashboard       /dashboard.html       200
+/merchant-admin  /merchant-admin.html  200
+/mobile          /mobile.html          200
+/design-system   /design-system.html   200

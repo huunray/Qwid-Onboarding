@@ -1,0 +1,143 @@
+/* ============================================================
+   QWID: Business Accounts pricing page. Everything else comes
+   from pricing.css; this adds the ribbon-and-coins hero and
+   the full fee schedule.
+   ============================================================ */
+
+/* ============================================================
+   HERO: night sky, glossy ribbons, floating Qwid coins
+   ============================================================ */
+.bp-hero {
+  --mx: 0; --my: 0;
+  background: linear-gradient(180deg, #04030b 0%, #070512 60%, #05040d 100%);
+}
+/* one faint glow low in the sky that slowly breathes */
+.bp-sky::before {
+  content: ""; position: absolute; left: 50%; bottom: -18%; width: 90%; height: 60%; transform: translateX(-50%);
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(124, 92, 255, .22), rgba(0, 146, 255, .08) 50%, transparent 75%);
+  animation: bp-breathe 9s ease-in-out infinite alternate;
+}
+@keyframes bp-breathe { from { opacity: .55; transform: translateX(-50%) scale(.94); } to { opacity: 1; transform: translateX(-50%) scale(1.06); } }
+.bp-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.bp-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.bp-stars, .bp-stars::after {
+  position: absolute; inset: 0; content: "";
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, rgba(255, 255, 255, .85), transparent),
+    radial-gradient(1px 1px at 140px 90px, rgba(200, 180, 255, .75), transparent),
+    radial-gradient(1.4px 1.4px at 230px 170px, rgba(255, 255, 255, .7), transparent),
+    radial-gradient(1px 1px at 60px 210px, rgba(160, 215, 255, .6), transparent),
+    radial-gradient(1px 1px at 300px 40px, rgba(255, 255, 255, .6), transparent);
+  background-size: 340px 260px;
+  opacity: .45;
+}
+.bp-stars::after { background-size: 470px 390px; background-position: 120px 80px; animation: pp-twinkle-bg 6s ease-in-out infinite alternate; }
+
+/* ribbons: drawn in on load, then drift slowly */
+.bp-ribbons { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: visible; }
+.bp-ribbons path { fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: bp-draw 2.4s var(--pp-ease) forwards; }
+@keyframes bp-draw { to { stroke-dashoffset: 0; } }
+.bp-ribbons .bp-rib-glow { opacity: .35; }
+/* a short light that keeps running along the ribbon, left to right */
+.bp-ribbons .bp-rib-run {
+  stroke-dasharray: .05 .95; stroke-dashoffset: .05; opacity: 0;
+  filter: blur(7px); mix-blend-mode: soft-light;
+  animation: bp-run 5.5s cubic-bezier(.45, 0, .55, 1) 2.4s infinite;
+}
+@keyframes bp-run {
+  0% { stroke-dashoffset: .05; opacity: 0; }
+  12% { opacity: .9; }
+  88% { opacity: .9; }
+  100% { stroke-dashoffset: -.93; opacity: 0; }
+}
+/* the ribbon sways gently */
+.bp-rib { animation: bp-drift 10s ease-in-out infinite alternate; transform-origin: 50% 80%; }
+@keyframes bp-drift { from { transform: translateY(10px) rotate(-.6deg); } to { transform: translateY(-14px) rotate(.6deg); } }
+
+/* coins: the wrapper follows the pointer, the svg bobs */
+.bp-coin {
+  position: absolute; z-index: 1; pointer-events: none;
+  transform: translate3d(calc(var(--mx) * var(--d) * 1px), calc(var(--my) * var(--d) * 1px), 0);
+  transition: transform .8s var(--pp-ease);
+  opacity: 0; animation: bp-in 1.2s var(--pp-ease) .6s forwards;
+}
+.bp-coin svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 26px 30px rgba(0, 0, 0, .5)); animation: bp-bob 6s ease-in-out infinite alternate; }
+.bp-coin-1 { width: 190px; left: 8%; top: 46%; }
+.bp-coin-2 { width: 120px; right: 10%; top: 20%; animation-delay: .9s; }
+.bp-coin-2 svg { animation-duration: 7.5s; animation-delay: -3s; }
+/* bob up and down while tilting a little, like it's floating */
+@keyframes bp-bob {
+  from { transform: translateY(-14px) rotate(-5deg) scaleY(.96); }
+  to { transform: translateY(14px) rotate(5deg) scaleY(1.04); }
+}
+@keyframes bp-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* sparkles */
+.bp-glint { position: absolute; z-index: 1; pointer-events: none; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .9)) drop-shadow(0 0 16px rgba(190, 160, 255, .7)); animation: bp-twinkle 4s ease-in-out infinite; }
+@keyframes bp-twinkle { 0%, 100% { opacity: .25; transform: scale(.55) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+
+/* copy, centred on the page */
+.bp-hero-in { justify-content: center; padding-top: 32px; padding-bottom: 88px; }
+.bp-hero h1 { max-width: 11em; }
+.bp-hero-note { margin-top: 28px; font-size: 13px; color: rgba(255, 255, 255, .5); }
+
+/* ============================================================
+   FEE SCHEDULE: one collapsible table per section of the sheet
+   ============================================================ */
+.bp-fees { padding: 24px 0 120px; background: #fff; }
+.bp-fee-tools { display: flex; justify-content: flex-end; max-width: 1140px; margin: 48px auto 12px; }
+.bp-fee-list { display: grid; gap: 12px; max-width: 1140px; margin: 0 auto; }
+.bp-fee-group { border-radius: 16px; background: #F6F6F6; overflow: hidden; }
+.bp-fee-toggle { width: 100%; display: flex; align-items: center; gap: 16px; padding: 22px 24px; text-align: left; }
+.bp-fee-title { flex: 1; font-size: 18px; font-weight: 500; color: var(--pp-ink); }
+.bp-fee-count { font-size: 13px; color: var(--pp-muted); }
+.bp-fee-group.is-open .pp-plus::after { transform: rotate(0deg); }
+.bp-fee-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--pp-ease); }
+.bp-fee-body > div { min-height: 0; overflow: hidden; }
+.bp-fee-group.is-open .bp-fee-body { grid-template-rows: 1fr; }
+
+.bp-fee-table { width: calc(100% - 16px); margin: 0 8px 8px; border-collapse: separate; border-spacing: 0; background: #fff; border-radius: 12px; table-layout: fixed; }
+.bp-fee-table th:first-child { width: 36%; }
+.bp-fee-table th, .bp-fee-table td { padding: 14px 16px; font-size: 14px; line-height: 1.45; vertical-align: top; text-align: left; border-top: 1px solid var(--pp-line); }
+.bp-fee-table thead th { border-top: 0; font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--pp-muted); padding-top: 16px; padding-bottom: 12px; }
+.bp-fee-table tbody th { font-weight: 400; }
+.bp-fee-item { display: block; font-weight: 500; color: var(--pp-ink); }
+.bp-fee-note { display: block; margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--pp-muted); }
+.bp-fee-table td { color: var(--pp-ink); font-weight: 500; }
+.bp-fee-all em { margin-left: 10px; font-style: normal; font-size: 12px; font-weight: 400; color: var(--pp-muted); }
+.bp-fee-muted { color: var(--pp-muted); font-weight: 400; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1200px) {
+  .bp-coin-1 { width: 160px; left: 2%; }
+  .bp-coin-2 { right: 4%; }
+}
+@media (max-width: 1080px) {
+  .bp-coin-1 { width: 140px; left: -2%; top: 64%; }
+  .bp-coin-2 { width: 100px; right: 2%; top: 12%; }
+}
+@media (max-width: 720px) {
+  .bp-hero-in { padding-top: 48px; padding-bottom: 150px; }
+  .bp-coin-1 { width: 110px; left: -6%; top: auto; bottom: 40px; }
+  .bp-coin-2 { width: 72px; right: 2%; top: 8%; }
+  .bp-hero-note { font-size: 12px; }
+
+  .bp-fees { padding: 8px 0 80px; }
+  .bp-fee-tools { margin-top: 36px; }
+  .bp-fee-toggle { padding: 18px 18px; }
+  .bp-fee-title { font-size: 16px; }
+
+  /* tables become stacked cards: the fee, then a value per plan */
+  .bp-fee-table, .bp-fee-table tbody, .bp-fee-table tr, .bp-fee-table th, .bp-fee-table td { display: block; width: auto; }
+  .bp-fee-table thead { display: none; }
+  .bp-fee-table tr { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--pp-line); padding: 14px 16px; gap: 8px 12px; }
+  .bp-fee-table tbody tr:first-child { border-top: 0; }
+  .bp-fee-table th, .bp-fee-table td { border: 0; padding: 0; }
+  .bp-fee-table tbody th { grid-column: 1 / -1; width: auto; }
+  .bp-fee-table td[data-plan]::before { content: attr(data-plan); display: block; font-size: 11px; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; color: var(--pp-muted); }
+  .bp-fee-all { grid-column: 1 / -1; }
+  .bp-fee-all em { margin-left: 8px; }
+}

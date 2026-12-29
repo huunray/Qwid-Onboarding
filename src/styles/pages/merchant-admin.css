@@ -1,0 +1,9 @@
+/* Merchant admin: the dashboard's styles, plus the document viewer from the merchant onboarding */
+@import "../styles.css";
+@import "../dashboard.css";
+@import "../dashboard-mobile.css";
+@import "../toast.css";
+@import "../merchant.css";
+@import "../merchant-admin.css";
+@import "../root.css";
+@import "../no-scrollbars.css";

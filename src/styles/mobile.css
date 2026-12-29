@@ -1,0 +1,285 @@
+/* QWID — Mobile view (the /mobile page that shows the onboarding inside a phone) */
+/* The whole onboarding runs inside a phone. The framed page picks up
+   html.is-native (native.js + native.css) and styles itself as an app;
+   this page only draws the device: bezel, status bar, Dynamic Island
+   and home indicator, and tells the app how much of the screen they cover. */
+html, body { height: 100%; }
+body.mv-body {
+  margin: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 620px at 12% -8%, #D9EAFF 0%, rgba(217, 234, 255, 0) 62%),
+    radial-gradient(760px 560px at 96% 104%, #E0E6FF 0%, rgba(224, 230, 255, 0) 60%),
+    #EDF1F7;
+}
+/* faint dot grid, fading toward the edges */
+body.mv-body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(rgba(11, 31, 63, .09) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(60% 60% at 50% 50%, #000 0%, transparent 100%);
+  mask-image: radial-gradient(60% 60% at 50% 50%, #000 0%, transparent 100%);
+  pointer-events: none;
+}
+
+/* ---------- Floating toolbar ---------- */
+.mv-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  pointer-events: none;
+}
+.mv-bar > * { pointer-events: auto; }
+.mv-glass {
+  background: rgba(255, 255, 255, .72);
+  border: 1px solid rgba(255, 255, 255, .9);
+  box-shadow: 0 1px 2px rgba(11, 31, 63, .05), 0 10px 28px -12px rgba(11, 31, 63, .2);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+}
+.mv-menu { position: relative; }
+.mv-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  padding: 0 16px 0 13px;
+  border-radius: 999px;
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: transform .25s cubic-bezier(.32, .72, 0, 1), box-shadow .2s ease;
+}
+.mv-menu-btn svg { width: 18px; height: 18px; color: var(--blue); }
+.mv-menu-btn:hover,
+.mv-menu-btn[aria-expanded="true"] { box-shadow: 0 1px 2px rgba(11, 31, 63, .05), 0 12px 30px -10px rgba(0, 110, 220, .35); }
+.mv-menu-btn:active { transform: scale(.96); }
+
+.mv-pop {
+  position: absolute;
+  top: 52px;
+  left: 0;
+  width: 286px;
+  padding: 8px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, .9);
+  border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 24px 60px -16px rgba(11, 31, 63, .32), 0 0 0 .5px rgba(11, 31, 63, .06);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  transform-origin: 24px 0;
+  animation: mvPop .34s cubic-bezier(.32, .72, 0, 1);
+}
+@keyframes mvPop { from { opacity: 0; transform: scale(.92) translateY(-6px); } to { opacity: 1; transform: none; } }
+.mv-pop-title {
+  padding: 8px 12px 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+  color: #8492AC;
+}
+.mv-pop-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  transition: background .12s ease;
+}
+.mv-pop-item:hover { background: rgba(11, 31, 63, .05); color: var(--navy); }
+.mv-pop-item.is-selected { background: var(--blue-tint); color: var(--blue-dark); font-weight: 700; }
+.mv-pop-item.is-selected::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 3px rgba(0, 146, 255, .18);
+}
+.mv-pop-item svg { width: 16px; height: 16px; flex: 0 0 16px; color: var(--blue); }
+.mv-pop-item--reset { color: #C23A3A; }
+.mv-pop-item--reset:hover { background: #FDF1F1; color: #A82E2E; }
+.mv-pop-sep { height: 1px; margin: 6px 10px; background: rgba(11, 31, 63, .07); }
+
+.mv-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 16px 0 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #56688A;
+}
+.mv-meta svg { width: 16px; height: 16px; color: var(--blue); }
+.mv-meta b { color: var(--navy); font-weight: 800; }
+.mv-meta i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #B7C3D6;
+}
+
+/* ---------- Stage + device ---------- */
+.mv-stage {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 40px;
+  box-sizing: border-box;
+}
+/* brand glow behind the phone */
+.mv-stage::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 560px;
+  height: 560px;
+  margin: -260px 0 0 -280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 146, 255, .26) 0%, rgba(0, 146, 255, 0) 68%);
+  filter: blur(20px);
+  pointer-events: none;
+}
+
+.mv-device {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 12px;
+  border-radius: 68px;
+  background: #060607;
+  box-shadow:
+    inset 0 0 0 1.5px #1F2023,
+    0 0 0 2.5px #54575D,
+    0 0 0 3.5px #9A9EA6,
+    0 0 0 5px #2B2D31,
+    0 60px 110px -30px rgba(11, 31, 63, .55),
+    0 30px 60px -30px rgba(0, 0, 0, .45);
+  transform-origin: 50% 50%;
+}
+/* side buttons */
+.mv-key {
+  position: absolute;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #2A2C30, #6C7077 60%, #3A3C41);
+}
+.mv-key--action { left: -8.5px; top: 118px; height: 32px; }
+.mv-key--up     { left: -8.5px; top: 176px; height: 62px; }
+.mv-key--down   { left: -8.5px; top: 252px; height: 62px; }
+.mv-key--power  { right: -8.5px; top: 206px; height: 98px; background: linear-gradient(270deg, #2A2C30, #6C7077 60%, #3A3C41); }
+
+.mv-screen {
+  position: relative;
+  width: 390px;
+  height: 844px;
+  overflow: hidden;
+  border-radius: 56px;
+  background: #F2F5FA;
+  isolation: isolate;
+}
+.mv-screen iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #F2F5FA;
+}
+/* an expanded Dynamic Island toast hides the status bar, as on iOS */
+.mv-status { transition: opacity .2s ease; }
+.mv-island-open .mv-status { opacity: 0; }
+
+/* status bar, drawn over the app (which leaves room for it) */
+.mv-status {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 30px 0 44px;
+  box-sizing: border-box;
+  color: #0B0B0C;
+  font-family: -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  pointer-events: none;
+}
+.mv-status-time { width: 54px; text-align: center; font-variant-numeric: tabular-nums; }
+.mv-status-icons { display: flex; align-items: center; gap: 6px; }
+.mv-status-icons svg { display: block; }
+.mv-island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  z-index: 6;
+  width: 124px;
+  height: 36px;
+  margin-left: -62px;
+  border-radius: 20px;
+  background: #000;
+  pointer-events: none;
+}
+/* camera lens glint */
+.mv-island::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 22px;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #2B3A55 0%, #0A0F1A 55%, #000 100%);
+}
+.mv-home {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  z-index: 5;
+  width: 138px;
+  height: 5px;
+  margin-left: -69px;
+  border-radius: 3px;
+  background: rgba(8, 10, 14, .88);
+  pointer-events: none;
+}
+
+/* opened on an actual phone: no device drawing, the app fills the screen */
+@media (max-width: 480px) {
+  body.mv-body::before,
+  .mv-bar,
+  .mv-stage::before,
+  .mv-key,
+  .mv-status,
+  .mv-island,
+  .mv-home { display: none; }
+  .mv-stage { padding: 0; }
+  .mv-device { width: 100%; height: 100%; padding: 0; border-radius: 0; box-shadow: none; transform: none !important; }
+  .mv-screen { width: 100%; height: 100%; border-radius: 0; }
+}

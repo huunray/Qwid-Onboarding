@@ -1,0 +1,365 @@
+/* ============================================================
+   QWID KYB Flow — Mobile layout
+   Takes over at phone widths (and inside the /mobile frame):
+   the sidebar stepper becomes a circular progress header,
+   actions dock to the bottom, and dialogs open as bottom sheets.
+   ============================================================ */
+
+/* ---------- Mobile-only components ----------
+   Styled at every width (so the design system page can show them),
+   but only displayed in the phone layout. */
+.m-later {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px 0 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: #2C3E63;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background .15s ease, border-color .15s ease;
+}
+.m-later svg { width: 16px; height: 16px; color: var(--blue); }
+.m-later:active { background: #F2F6FB; border-color: #CBD7E8; }
+
+/* ---------- Progress header: gradient ring + step segments ---------- */
+.m-progress {
+  position: relative;
+  display: block;
+  margin: 14px 16px 0;
+  padding: 16px 16px 12px;
+  overflow: hidden;
+  border: 1px solid #DCEAFB;
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, #E3F1FF 0%, rgba(227, 241, 255, 0) 60%),
+    linear-gradient(135deg, #F3F8FF 0%, #FFFFFF 75%);
+  box-shadow: 0 10px 26px -18px rgba(0, 110, 220, .45);
+}
+/* dotted texture fading in from the right, as on the dashboard card */
+.m-progress::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 52%;
+  background-image: radial-gradient(#C7DBF3 1px, transparent 1.3px);
+  background-size: 11px 11px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%);
+  mask-image: linear-gradient(90deg, transparent, #000 70%);
+  opacity: .55;
+  pointer-events: none;
+}
+.m-progress-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.m-ring {
+  position: relative;
+  flex: 0 0 62px;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 6px 16px -6px rgba(0, 120, 224, .35);
+}
+.m-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.m-ring circle { fill: none; stroke-width: 5.5; }
+.m-ring-track { stroke: #E4EDF8; }
+.m-ring-fill {
+  stroke: url(#mRingGrad);
+  stroke-linecap: round;
+  stroke-dasharray: 169.65;
+  stroke-dashoffset: 141.4;
+  transition: stroke-dashoffset .7s cubic-bezier(.3, .8, .3, 1);
+}
+.m-ring-v {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;   /* centres the line vertically ... */
+  align-items: baseline;   /* ... while "/6" sits on the number's baseline */
+  justify-content: center;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.5px;
+  color: var(--navy);
+}
+.m-ring-v small { margin-left: 1px; font-size: 12px; font-weight: 700; letter-spacing: 0; color: #8492AC; }
+.m-progress-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.m-progress-eyebrow {
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(0, 146, 255, .1);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .9px;
+  text-transform: uppercase;
+  color: #0078E0;
+}
+.m-progress-title {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+  color: var(--navy);
+}
+.m-progress-next {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.m-progress-next svg { flex: 0 0 13px; width: 13px; height: 13px; color: #9AAAC2; }
+.m-progress-next > span { overflow: hidden; text-overflow: ellipsis; }
+.m-progress-next strong { font-weight: 700; color: #2C3E63; }
+
+.m-segs {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+/* tall tap target, slim visible bar */
+.m-seg {
+  height: 18px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.m-seg:disabled { cursor: default; }
+.m-seg::before {
+  content: "";
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: #DCE6F3;
+  transition: background .3s ease, box-shadow .3s ease;
+}
+.m-seg.is-done::before { background: var(--blue); }
+.m-seg.is-current::before {
+  background: linear-gradient(90deg, #5BC0FF, #0092FF);
+  box-shadow: 0 0 0 3px rgba(0, 146, 255, .16);
+}
+.m-seg:focus-visible { outline: none; }
+.m-seg:focus-visible::before { box-shadow: 0 0 0 3px rgba(0, 146, 255, .35); }
+
+@media (min-width: 521px) {
+  .m-progress,
+  .m-later { display: none; }
+}
+
+/* menu items that open the mobile view / design system */
+.scenario-popover-item--view svg { width: 16px; height: 16px; flex: 0 0 16px; color: var(--blue); }
+a.scenario-popover-item { text-decoration: none; }
+
+@media (max-width: 520px) {
+
+  /* ---------- Shell ---------- */
+  .app { display: block; min-height: 100vh; }
+  .main {
+    display: block;
+    margin-left: 0;
+    padding: 0 0 calc(96px + env(safe-area-inset-bottom));
+  }
+
+  /* no sidebar on mobile: the /mobile page carries the scenario menu */
+  .sidebar { display: none; }
+
+  /* ---------- App bar: logo left, Finish later right ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 45;
+    height: 60px;
+    padding: 0 16px 0 20px;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(255, 255, 255, .94);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .logo { position: static; transform: none; }
+  .logo img { width: 72px; }
+  .account { display: none; }
+
+  /* ---------- Content column ---------- */
+  .content,
+  .content[data-view="1"] {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 22px 16px 0;
+  }
+  .headline {
+    margin: 0;
+    text-align: left;
+    font-size: 24px;
+    line-height: 1.2;
+    letter-spacing: -0.4px;
+  }
+  .subhead {
+    margin-top: 8px;
+    text-align: left;
+    font-size: 14.5px;
+    line-height: 21px;
+  }
+  .content .subhead { margin-bottom: 22px; }
+
+  /* forms: one column, thumb-sized inputs, 16px text so iOS won't zoom */
+  .field-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .input,
+  select.input { font-size: 16px; }
+
+  /* ---------- Bottom action bar ---------- */
+  .actions--docked {
+    left: 0;
+    right: 0;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 20px rgba(16, 40, 80, .07);
+  }
+  .actions-inner { gap: 10px; }
+  .actions--docked .btn-back {
+    flex: 0 0 auto;
+    justify-content: center;
+    gap: 7px;
+    height: 50px;
+    padding: 0 16px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    font-size: 15px;
+  }
+  .actions--docked .btn-back svg { width: 18px; height: 18px; }
+  .actions--docked .btn-back:disabled { display: none; }
+  .actions-right { flex: 1 1 auto; min-width: 0; gap: 0; }
+  .actions-right .btn-later { display: none; }
+  .actions--docked .btn-continue {
+    width: 100%;
+    justify-content: center;
+    height: 50px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-size: 15.5px;
+  }
+
+  /* ---------- Bottom sheets ---------- */
+  .modal { padding: 0; align-items: flex-end; }
+  .modal .modal-card,
+  #addBenModal .modal-card {
+    width: 100%;
+    max-width: none !important;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 26px 18px calc(20px + env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -12px 40px rgba(11, 31, 63, .2);
+    transform: translateY(100%);
+    transition: transform .34s cubic-bezier(.2, .85, .25, 1), opacity .2s ease;
+  }
+  /* grab handle */
+  .modal .modal-card::before {
+    content: "";
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 38px;
+    height: 4px;
+    margin-left: -19px;
+    border-radius: 4px;
+    background: #D5DCE8;
+  }
+  .modal-close-icon { top: 16px; right: 14px; }
+  .modal .modal-card.success-card { padding: 0 0 env(safe-area-inset-bottom); }
+
+  /* sheet buttons: one height, secondary ones outlined */
+  .modal .btn-back,
+  .modal .btn-continue,
+  .modal .btn-secondary,
+  .modal .btn-danger-confirm { height: 50px; border-radius: 12px; }
+  .modal .btn-back { border: 1.5px solid var(--line); font-size: 15px; }
+  .later-actions { grid-template-columns: minmax(0, 1fr); }
+  .later-actions .btn-continue { order: -1; }
+
+  /* the tab row spans the sheet; only the title makes room for the close button */
+  #addBenModal .modal-card > div:first-of-type { padding-right: 0 !important; }
+  #addBenModalTitle { padding-right: 48px; }
+
+  /* add-beneficiary tabs: numbers for the other steps, a label only on the current one */
+  .wizard-tabs-nav { gap: 2px; }
+  .wizard-tab { flex: 0 0 auto; padding: 7px; }
+  .wizard-tab.is-active { flex: 1 1 auto; padding: 7px 10px; }
+  .wizard-tab:not(.is-active) .wtab-title { display: none; }
+  .wtab-sep { flex: 1 1 8px; width: auto; }
+
+  /* ---------- Toasts ---------- */
+  .qwid-toast {
+    left: 16px;
+    right: 16px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    text-align: center;
+  }
+
+  /* ---------- Step 2: registry lookup ---------- */
+  .active-rail-strip { align-items: flex-start; margin-bottom: 20px; }
+  .active-rail-sub { font-size: 14px; }
+  .active-rail-title { flex-wrap: wrap; row-gap: 2px; white-space: normal; }
+  .manual-link-line { display: none; }
+  .manual-link-btn { width: 100%; justify-content: center; }
+
+  /* ---------- Step 4: stats as a compact three-up row ---------- */
+  .own-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .own-stat { padding: 11px 11px 12px; border-radius: 13px; }
+  .own-stat-top { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .own-stat-icon { flex-basis: 26px; width: 26px; height: 26px; border-radius: 8px; }
+  .own-stat-icon svg { width: 14px; height: 14px; }
+  .own-stat .own-stat-label { font-size: 9.5px; letter-spacing: .5px; }
+  .own-stat .own-stat-value { margin-top: 8px; gap: 3px; font-size: 22px; }
+  .own-stat-unit { font-size: 11px; }
+  .own-stat--dir .own-stat-note,
+  .own-stat--corp .own-stat-note { display: none; }
+  .own-stat--share .own-stat-note { font-size: 10.5px; padding-top: 6px; }
+  .own-stat-meter { height: 5px; margin-top: 8px; }
+
+  /* ---------- Step 5: document rows stay on one line ---------- */
+  .doc { flex-wrap: nowrap; align-items: center; gap: 11px; padding: 12px; }
+  .doc-body { flex: 1 1 auto; flex-basis: auto; }
+  .doc-name { font-size: 13.5px; line-height: 1.3; }
+  .doc-actions { flex-basis: auto; padding-left: 0; }
+  .doc-file-name { flex: 0 1 auto; min-width: 0; font-size: 12px; }
+  .doc-file .chip--type { display: none; }
+  .doc-progress { position: absolute; left: 12px; right: 12px; bottom: 5px; margin: 0; }
+  .btn-upload { height: 36px; padding: 0 12px; }
+  .sdk-banner-feats { flex-wrap: wrap; gap: 6px 14px; }
+
+  /* ---------- Step 6: answers as full-width, thumb-sized options ---------- */
+  .content .form-section .pill-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .content .form-section .pill-group:has(.pill:nth-child(3)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .content .form-section .pill {
+    min-height: 48px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  /* ---------- No illustrations on mobile ---------- */
+  .sdk-visual { display: none; }
+}

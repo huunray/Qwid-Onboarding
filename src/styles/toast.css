@@ -1,0 +1,138 @@
+/* ============================================================
+   QWID — Toasts
+   One style for every toast in the app (onboarding, account
+   setup, dashboard, design system): a compact navy pill that
+   drops in from the top centre, with a live blue dot and a thin
+   line that runs down while the message is on screen.
+   Loaded after the page stylesheets so it wins over the older
+   bottom-right toast rules.
+   ============================================================ */
+
+#toastContainer,
+#suToastHost,
+#dbToastHost,
+#dsToastHost {
+  position: fixed;
+  top: 18px;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+#toastContainer .qwid-toast,
+#suToastHost .su-toast,
+#dbToastHost .db-toast,
+#dsToastHost .qwid-toast,
+.ds-example .qwid-toast {
+  --life: 3s;
+  position: relative;
+  inset: auto;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  max-width: 100%;
+  margin: 0;
+  padding: 11px 18px 12px 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 14px;
+  background: rgba(11, 31, 63, .96);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.1px;
+  text-align: left;
+  box-shadow: 0 16px 36px -12px rgba(11, 31, 63, .45), 0 2px 6px rgba(11, 31, 63, .12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: qwToastIn .42s cubic-bezier(.2, .9, .25, 1.15) both;
+  transition: opacity .25s ease, transform .25s ease;
+  pointer-events: auto;
+}
+#suToastHost .su-toast { --life: 2.6s; }
+#dbToastHost .db-toast { --life: 2.8s; }
+#dsToastHost .qwid-toast { --life: 1.8s; }
+
+/* live dot */
+#toastContainer .qwid-toast::before,
+#suToastHost .su-toast::before,
+#dbToastHost .db-toast::before,
+#dsToastHost .qwid-toast::before,
+.ds-example .qwid-toast::before {
+  content: "";
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3CB0FF;
+  box-shadow: 0 0 0 4px rgba(60, 176, 255, .18);
+  animation: qwToastDot 1.6s ease-out infinite;
+}
+
+/* time line */
+#toastContainer .qwid-toast::after,
+#suToastHost .su-toast::after,
+#dbToastHost .db-toast::after,
+#dsToastHost .qwid-toast::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #5BC0FF, #0092FF);
+  transform-origin: left center;
+  animation: qwToastLife var(--life) linear forwards;
+}
+
+/* leaving: the scripts fade toasts out; also lift them back up */
+#dbToastHost .db-toast.is-leaving,
+#toastContainer .qwid-toast[style*="opacity: 0"],
+#suToastHost .su-toast[style*="opacity: 0"],
+#dsToastHost .qwid-toast[style*="opacity: 0"] { transform: translateY(-10px) scale(.97); }
+
+@keyframes qwToastIn {
+  from { opacity: 0; transform: translateY(-18px) scale(.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes qwToastDot {
+  0% { box-shadow: 0 0 0 0 rgba(60, 176, 255, .45); }
+  70% { box-shadow: 0 0 0 7px rgba(60, 176, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(60, 176, 255, 0); }
+}
+@keyframes qwToastLife {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (max-width: 520px) {
+  #toastContainer,
+  #suToastHost,
+  #dbToastHost,
+  #dsToastHost { top: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #toastContainer .qwid-toast,
+  #suToastHost .su-toast,
+  #dbToastHost .db-toast,
+  #dsToastHost .qwid-toast,
+  #toastContainer .qwid-toast::before,
+  #suToastHost .su-toast::before,
+  #dbToastHost .db-toast::before,
+  #dsToastHost .qwid-toast::before { animation: none; }
+}
+
+/* design system page: a static example (no entrance, a full time line) */
+.ds-example .qwid-toast { animation: none; }
+.ds-example .qwid-toast::after { content: ""; position: absolute; left: 0; bottom: 0; width: 62%; height: 2px; background: linear-gradient(90deg, #5BC0FF, #0092FF); }

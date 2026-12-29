@@ -1,0 +1,9 @@
+# Netlify: build the Vite app and publish dist/.
+# Clean URLs (/pricing -> pricing.html) live in public/_redirects, which Vite
+# copies into dist/, so they also work when dist/ is dragged into Netlify Drop.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"

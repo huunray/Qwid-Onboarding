@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.vite/
+*.log
+.env*
+.claude/
+
+# kept on this computer only: old versions, exports and reference files
+_legacy-html/
+figma-export/
+scratch/
+KYB Flow Reference.pdf

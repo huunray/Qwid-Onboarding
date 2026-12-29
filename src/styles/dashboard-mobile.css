@@ -1,0 +1,68 @@
+/* ============================================================
+   QWID Dashboard — Mobile layout
+   The sidebar turns into a bottom tab bar and the logo moves
+   into the top bar, matching the onboarding's mobile view.
+   ============================================================ */
+
+.db-top-logo { display: none; }
+
+@media (max-width: 520px) {
+
+  /* ---------- Top bar ---------- */
+  .db-top { height: 60px; padding: 0 16px; }
+  .db-top-logo { display: block; line-height: 0; }
+  .db-top-logo img { width: 68px; height: auto; }
+  .db-search { display: none; }
+  .db-top-right { gap: 12px; }
+
+  /* ---------- Sidebar becomes a bottom tab bar ---------- */
+  .db-side {
+    display: flex;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    flex-direction: row;
+    align-items: stretch;
+    border-right: 0;
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 20px rgba(16, 40, 80, .06);
+    z-index: 30;
+  }
+  .db-logo { display: none; }
+  .db-nav {
+    flex-direction: row;
+    justify-content: space-around;
+    width: 100%;
+    margin: 0;
+    gap: 0;
+  }
+  .db-nav-item {
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 7px 2px;
+    border-radius: 10px;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .db-nav-item svg { width: 21px; height: 21px; flex: 0 0 21px; }
+  .db-nav-item.is-active { background: none; }
+  /* five tabs fit a phone; Trade and Refer & Earn stay on desktop */
+  .db-nav-item:nth-child(5),
+  .db-nav-item:nth-child(6) { display: none; }
+
+  /* ---------- Content clears the tab bar ---------- */
+  .db-content { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .db-toast {
+    left: 16px;
+    right: 16px;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    max-width: none;
+    text-align: center;
+  }
+}

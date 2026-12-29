@@ -1,0 +1,581 @@
+/* ============================================================
+   QWID — Native app skin
+   Applies only inside the /mobile phone frame (html.is-native,
+   set by native.js). Turns the responsive web layout into an
+   app: grouped grey canvas with white surfaces, a translucent
+   nav bar with a back chevron and collapsing title, capsule
+   buttons floating over the content, list-cell choices, floating
+   sheets, push transitions and Dynamic Island toasts.
+   Loaded last so it wins over the page and mobile stylesheets.
+   ============================================================ */
+
+html.is-native {
+  --nv-bg: #F2F5FA;
+  --nv-card: #FFFFFF;
+  --nv-sep: rgba(11, 31, 63, .08);
+  --nv-fill: rgba(118, 134, 160, .12);
+  --nv-material: rgba(242, 245, 250, .8);
+  --nv-label-2: #6A7A96;
+  --nv-radius: 18px;
+  --nv-lift: 0 1px 2px rgba(11, 31, 63, .04), 0 0 0 .5px rgba(11, 31, 63, .05);
+  --nv-spring: cubic-bezier(.32, .72, 0, 1);
+  --nv-sat: 0px;
+  --nv-sab: 0px;
+
+  background: var(--nv-bg);
+  scrollbar-width: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+html.is-native::-webkit-scrollbar,
+html.is-native *::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+html.is-native body,
+html.is-native .app,
+html.is-native .main { background: var(--nv-bg); }
+
+/* app chrome is tapped, not selected */
+html.is-native button,
+html.is-native a,
+html.is-native label,
+html.is-native .m-progress,
+html.is-native .topbar {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+/* ---------- Press feedback: things shrink a touch under the finger ---------- */
+html.is-native :is(.btn-continue, .btn-secondary, .btn-danger-confirm, .m-later, .nv-back,
+  .btn-upload, .manual-link-btn, .modal .btn-back, .db-icon-btn, .db-avatar) {
+  transition: transform .28s var(--nv-spring), background-color .2s ease, box-shadow .2s ease, opacity .2s ease, color .2s ease;
+}
+html.is-native :is(.btn-continue, .btn-secondary, .btn-danger-confirm, .m-later, .nv-back,
+  .btn-upload, .manual-link-btn, .modal .btn-back, .db-icon-btn):not(:disabled):active {
+  transform: scale(.96);
+}
+html.is-native :is(.acct-card, .pill, .combo-btn, .doc, .card) { transition: transform .3s var(--nv-spring), border-color .18s ease, background .18s ease, box-shadow .18s ease; }
+html.is-native :is(.acct-card, .pill, .combo-btn, .card):active { transform: scale(.985); }
+/* hover states belong to a mouse */
+html.is-native .btn-continue:not(:disabled):hover { background: var(--blue); }
+
+/* ============================================================
+   Nav bar — translucent, back chevron left, logo that gives way
+   to the step title on scroll, "Finish later" right
+   ============================================================ */
+html.is-native .app .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  height: calc(52px + var(--nv-sat));
+  padding: var(--nv-sat) 14px 0;
+  border-bottom: 0;
+  background: var(--nv-material);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+}
+html.is-native .app .topbar > * { grid-row: 1; }
+html.is-native .app .topbar .nv-back { grid-column: 1; justify-self: start; }
+html.is-native .app .topbar .logo {
+  grid-column: 2;
+  transition: opacity .22s ease, transform .3s var(--nv-spring);
+}
+html.is-native .app .topbar .logo img { width: 66px; }
+html.is-native .app .topbar .m-later { grid-column: 3; justify-self: end; }
+html.is-native .app .topbar .nv-title {
+  grid-column: 1 / -1;
+  justify-self: center;
+  max-width: 58%;
+  overflow: hidden;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  color: var(--navy);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .22s ease, transform .3s var(--nv-spring);
+  pointer-events: none;
+}
+html.is-native.nv-title-on .app .topbar .logo { opacity: 0; transform: translateY(-6px) scale(.94); }
+html.is-native.nv-title-on .app .topbar .nv-title { opacity: 1; transform: none; }
+
+/* round glass buttons */
+html.is-native .nv-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0 2px 0 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .92);
+  color: var(--navy);
+  box-shadow: var(--nv-lift), 0 4px 12px -6px rgba(11, 31, 63, .18);
+}
+html.is-native .nv-back svg { width: 22px; height: 22px; }
+html.is-native .nv-back:active { background: #E6ECF5; }
+
+html.is-native .m-later {
+  height: 34px;
+  padding: 0 13px 0 11px;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  color: var(--navy);
+  font-size: 13.5px;
+  box-shadow: var(--nv-lift), 0 4px 12px -6px rgba(11, 31, 63, .18);
+}
+html.is-native .m-later:active { background: #E6ECF5; border-color: transparent; }
+/* once the title takes the middle, "Finish later" folds down to its clock */
+html.is-native .m-later { transition: padding .3s var(--nv-spring), gap .3s var(--nv-spring), font-size .2s ease, transform .28s var(--nv-spring); }
+html.is-native.nv-title-on .m-later {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  font-size: 0;
+}
+html.is-native.nv-title-on .m-later svg { width: 18px; height: 18px; }
+html.is-native .app .topbar .nv-title { max-width: calc(100% - 116px); }
+
+/* ============================================================
+   Progress — a slim segmented bar pinned under the nav bar
+   ============================================================ */
+html.is-native .m-progress {
+  position: sticky;
+  top: calc(52px + var(--nv-sat));
+  z-index: 44;
+  margin: 0;
+  padding: 2px 20px 12px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: var(--nv-material);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  box-shadow: 0 .5px 0 transparent;
+  transition: box-shadow .2s ease;
+}
+html.is-native.nv-scrolled .m-progress { box-shadow: 0 .5px 0 var(--nv-sep); }
+html.is-native .m-progress::after,
+html.is-native .m-ring,
+html.is-native .m-progress-title,
+html.is-native .m-progress-next svg { display: none; }
+html.is-native .m-progress-main { gap: 0; }
+html.is-native .m-progress-text {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+html.is-native .m-progress-eyebrow {
+  flex: 0 0 auto;
+  padding: 0;
+  background: none;
+  font-size: 11.5px;
+  letter-spacing: .5px;
+  color: var(--blue);
+}
+html.is-native .m-progress-next {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--nv-label-2);
+}
+html.is-native .m-segs { gap: 4px; margin-top: 8px; }
+html.is-native #acsSegs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html.is-native .m-seg { height: 10px; }
+html.is-native .m-seg::before { height: 4px; background: rgba(11, 31, 63, .09); }
+html.is-native .m-seg.is-done::before { background: var(--blue); }
+html.is-native .m-seg.is-current::before {
+  background: linear-gradient(90deg, var(--blue) 0 50%, rgba(0, 146, 255, .22) 50% 100%);
+  box-shadow: none;
+}
+
+/* ============================================================
+   Screen content — large title, grouped canvas
+   ============================================================ */
+html.is-native .main { padding-bottom: calc(118px + var(--nv-sab)); }
+html.is-native .content,
+html.is-native .content[data-view="1"] { padding: 14px 20px 0; }
+html.is-native .headline {
+  font-size: 30px;
+  line-height: 1.12;
+  letter-spacing: -0.8px;
+}
+html.is-native .subhead {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--nv-label-2);
+}
+html.is-native .content .subhead { margin-bottom: 24px; }
+
+/* push / pop between screens (children only, so the fixed action bar stays put) */
+@keyframes nvPush { from { opacity: 0; transform: translate3d(34px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes nvPop  { from { opacity: 0; transform: translate3d(-34px, 0, 0); } to { opacity: 1; transform: none; } }
+html.is-native .nv-push > :not(.actions) { animation: nvPush .5s var(--nv-spring) both; }
+html.is-native .nv-pop > :not(.actions)  { animation: nvPop .5s var(--nv-spring) both; }
+html.is-native :is(.nv-push, .nv-pop) > :nth-child(2) { animation-delay: .03s; }
+html.is-native :is(.nv-push, .nv-pop) > :nth-child(n+3) { animation-delay: .06s; }
+
+/* ---------- Fields: white surfaces on the grey canvas ---------- */
+html.is-native .input,
+html.is-native .combo-btn {
+  border-color: transparent;
+  border-radius: 14px;
+  background: var(--nv-card);
+  box-shadow: var(--nv-lift);
+}
+html.is-native .input:hover,
+html.is-native .combo-btn:hover { border-color: transparent; }
+html.is-native .input:focus,
+html.is-native .combo.is-open .combo-btn,
+html.is-native .combo-btn:focus-visible {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px rgba(0, 146, 255, .12);
+}
+html.is-native .country-field .country-combo-btn { border-radius: var(--nv-radius); }
+html.is-native .country-combo-lead { border-radius: 11px; }
+html.is-native .combo-panel {
+  border: 0;
+  border-radius: 20px;
+  box-shadow: 0 24px 50px -14px rgba(11, 31, 63, .28), 0 0 0 .5px rgba(11, 31, 63, .06);
+}
+
+/* ---------- Surfaces: borderless white cards lifted off the canvas ---------- */
+html.is-native :is(.country-routing, .active-rail-strip, .req-checklist-strip, .own-stat, .person-card-v3, .db-onb, .registry-loading-card) {
+  border-color: transparent;
+  border-radius: var(--nv-radius);
+  background-color: var(--nv-card);
+  box-shadow: var(--nv-lift);
+}
+html.is-native .person-card-v3:hover { border-color: transparent; box-shadow: var(--nv-lift); }
+html.is-native .sdk-banner-card { border-color: transparent; border-radius: 22px; box-shadow: var(--nv-lift), 0 14px 30px -20px rgba(0, 110, 220, .45); }
+html.is-native .doc {
+  border-color: transparent;
+  border-radius: 16px;
+  box-shadow: var(--nv-lift);
+}
+html.is-native .doc:hover { border-color: transparent; box-shadow: var(--nv-lift); }
+/* fields inside a white card are grey wells instead */
+/* (the card fields' base rules are !important, so these must be too) */
+html.is-native .person-card-v3 .input,
+html.is-native .card-field .input {
+  border-color: transparent !important;
+  border-radius: 13px !important;
+  background: #F3F6FA !important;
+  box-shadow: none;
+}
+html.is-native .person-card-v3 .input:focus,
+html.is-native .card-field .input:focus {
+  border-color: var(--blue) !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 4px rgba(0, 146, 255, .12) !important;
+}
+
+/* every primary button is a capsule; secondary ones are tinted fills */
+html.is-native .btn-continue { border-radius: 999px; }
+html.is-native .btn-secondary {
+  border-color: transparent;
+  border-radius: 999px;
+  background: var(--nv-fill);
+}
+html.is-native .btn-secondary:hover { border-color: transparent; background: var(--nv-fill); }
+html.is-native .btn-secondary:active { background: rgba(118, 134, 160, .2); }
+html.is-native .btn-run-search { height: 52px; }
+
+/* ---------- Answer pills read like a settings list ---------- */
+html.is-native .content .form-section .pill {
+  min-height: 52px;
+  border-color: transparent;
+  border-radius: 16px;
+  background: var(--nv-card);
+  box-shadow: var(--nv-lift);
+}
+html.is-native .content .form-section .pill:has(input:checked) {
+  border-color: var(--blue);
+  background: #F2F8FF;
+  box-shadow: 0 8px 20px -14px rgba(0, 110, 220, .55);
+}
+
+/* ---------- Choice cards become list cells: icon, text, radio ---------- */
+html.is-native .acct-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+html.is-native .acct-card {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--nv-radius);
+  background: var(--nv-card);
+  box-shadow: var(--nv-lift);
+}
+html.is-native .acct-card:hover { background: var(--nv-card); }
+html.is-native .acct-stack { display: none; }
+html.is-native .acct-face {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+  padding: 16px 56px 16px 16px;
+  border-radius: 16px;
+  background: none;
+  box-shadow: none;
+}
+html.is-native .acct-icon {
+  grid-row: 1 / span 3;
+  align-self: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  align-items: center;
+  justify-content: center;
+  background: var(--blue-tint);
+  color: var(--blue);
+}
+html.is-native .acct-title { margin-top: 0; font-size: 16px; }
+html.is-native .acct-sub { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--nv-label-2); }
+html.is-native .acct-face .acs-status { justify-self: start; margin-top: 7px; }
+/* the check doubles as an empty radio until chosen */
+html.is-native .acct-check {
+  top: 50%;
+  right: 16px;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
+  border: 2px solid #CBD5E3;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  transition: background .2s ease, border-color .2s ease;
+}
+html.is-native .acct-check svg { transform: scale(0); transition: transform .3s var(--nv-spring); }
+html.is-native .acct-card:has(input:checked) {
+  border-color: var(--blue);
+  background: var(--nv-card);
+  box-shadow: 0 10px 24px -14px rgba(0, 110, 220, .5);
+}
+html.is-native .acct-card:has(input:checked) .acct-icon { background: var(--blue); color: #fff; }
+html.is-native .acct-card:has(input:checked) .acct-check { border-color: var(--blue); background: var(--blue); transform: none; }
+html.is-native .acct-card:has(input:checked) .acct-check svg { transform: scale(1); }
+
+/* ============================================================
+   Action bar — capsule button floating over a soft fade
+   ============================================================ */
+html.is-native .actions--docked {
+  padding: 22px 20px calc(10px + var(--nv-sab));
+  border-top: 0;
+  background: linear-gradient(to top, var(--nv-bg) 58%, rgba(242, 245, 250, 0));
+  box-shadow: none;
+  pointer-events: none;
+}
+html.is-native .actions--docked .actions-inner { pointer-events: auto; }
+/* Back lives in the nav bar */
+html.is-native .actions--docked .btn-back { display: none; }
+html.is-native .actions--docked .btn-continue,
+html.is-native .su-continue {
+  height: 54px;
+  border-radius: 999px;
+  font-size: 16.5px;
+  box-shadow: 0 12px 26px -12px rgba(0, 120, 230, .75);
+}
+html.is-native .btn-continue:disabled {
+  box-shadow: none;
+}
+
+/* ============================================================
+   Sheets — float above the bottom edge, springy, dimmed backdrop
+   ============================================================ */
+html.is-native .modal { padding: 0 8px 8px; }
+html.is-native .modal-veil {
+  background: rgba(6, 18, 38, .34);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.is-native .modal .modal-card,
+html.is-native #addBenModal .modal-card {
+  max-height: calc(100vh - var(--nv-sat) - 16px);
+  border-radius: 34px;
+  box-shadow: 0 24px 60px rgba(6, 18, 38, .22);
+  transform: translateY(calc(100% + 24px));
+  transition: transform .52s var(--nv-spring), opacity .2s ease;
+}
+html.is-native .modal .modal-card:not(.success-card),
+html.is-native #addBenModal .modal-card { padding: 30px 20px 22px; }
+html.is-native .modal.is-open .modal-card,
+html.is-native #addBenModal.is-open .modal-card { transform: none; }
+html.is-native .modal .modal-card::before {
+  top: 8px;
+  width: 36px;
+  height: 5px;
+  margin-left: -18px;
+  border-radius: 3px;
+  background: rgba(11, 31, 63, .15);
+}
+html.is-native .modal-close-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--nv-fill);
+}
+html.is-native .modal .btn-back,
+html.is-native .modal .btn-continue,
+html.is-native .modal .btn-secondary,
+html.is-native .modal .btn-danger-confirm { height: 52px; border-radius: 999px; }
+html.is-native .modal .btn-back { border: 0; background: var(--nv-fill); }
+
+/* ============================================================
+   Toasts — in the device frame they grow out of the Dynamic Island
+   ============================================================ */
+html.is-native.nv-device :is(#toastContainer, #suToastHost, #dbToastHost) {
+  top: 11px;
+  width: calc(100vw - 22px);
+}
+html.is-native.nv-device :is(#toastContainer .qwid-toast, #suToastHost .su-toast, #dbToastHost .db-toast) {
+  width: 100%;
+  min-height: 74px;
+  justify-content: center;
+  padding: 44px 22px 14px;
+  border: 0;
+  border-radius: 30px;
+  background: #000;
+  box-shadow: 0 14px 34px -10px rgba(0, 0, 0, .45);
+  text-align: center;
+  transform-origin: 50% 18px;
+  animation: nvIsland .62s var(--nv-spring) both;
+  pointer-events: none; /* it covers the nav bar; taps go through to it */
+}
+html.is-native.nv-device :is(#toastContainer .qwid-toast, #suToastHost .su-toast, #dbToastHost .db-toast)::after {
+  left: 30px;
+  right: 30px;
+  bottom: 7px;
+  height: 3px;
+  border-radius: 3px;
+}
+html.is-native.nv-device #dbToastHost .db-toast.is-leaving,
+html.is-native.nv-device #toastContainer .qwid-toast[style*="opacity: 0"],
+html.is-native.nv-device #suToastHost .su-toast[style*="opacity: 0"] { transform: scale(.36, .5); }
+@keyframes nvIsland {
+  0%   { opacity: 0; transform: scale(.34, .5); }
+  35%  { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+/* without the device chrome, toasts sit just under the status bar */
+html.is-native:not(.nv-device) :is(#toastContainer, #suToastHost, #dbToastHost) { top: calc(var(--nv-sat) + 10px); }
+
+/* ============================================================
+   Welcome (sign up) — logo on the blue backdrop, choices on a sheet
+   ============================================================ */
+html.is-native .su { padding: 0; }
+html.is-native .su-brand { padding: calc(var(--nv-sat) + 44px) 20px 62px; }
+html.is-native .su-brand-logo img { width: 136px; }
+html.is-native .su-panel {
+  position: relative;
+  z-index: 2;
+  margin-top: -26px;
+  padding: 0 20px calc(18px + var(--nv-sab));
+  border-radius: 32px 32px 0 0;
+  background: var(--nv-card);
+  box-shadow: 0 -12px 32px -18px rgba(11, 31, 63, .22);
+}
+/* grab handle, like a resting sheet */
+html.is-native .su-panel::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 36px;
+  height: 5px;
+  margin-left: -18px;
+  border-radius: 3px;
+  background: rgba(11, 31, 63, .12);
+}
+html.is-native .su-form { padding: 26px 0 0; }
+html.is-native .su-title { font-size: 24px; letter-spacing: -0.6px; }
+html.is-native .su-sub { margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--nv-label-2); }
+html.is-native .su .acct-grid { gap: 8px; margin-top: 16px; }
+html.is-native .su .acct-face { padding-top: 13px; padding-bottom: 13px; }
+html.is-native .su .su-continue { margin-top: 16px; }
+html.is-native .su-legal { margin-top: 12px; font-size: 12px; line-height: 17px; }
+/* on the white sheet the cells sit on grey */
+html.is-native .su .acct-card { background: var(--nv-bg); box-shadow: none; }
+html.is-native .su .acct-card:has(input:checked) { background: #F2F8FF; }
+html.is-native .su .acct-icon { background: #fff; }
+/* Continue stays in reach; a white halo keeps the scrolling cells from showing around it */
+html.is-native .su .su-continue {
+  position: sticky;
+  bottom: calc(12px + var(--nv-sab));
+  z-index: 3;
+  box-shadow: 0 0 0 14px #fff, 0 -18px 26px 12px #fff;
+}
+html.is-native .su .su-continue:not(:disabled) {
+  box-shadow: 0 12px 26px -12px rgba(0, 120, 230, .75), 0 0 0 14px #fff, 0 -18px 26px 12px #fff;
+}
+
+/* ============================================================
+   Dashboard — large title, floating glass tab bar
+   ============================================================ */
+html.is-native .db-body,
+html.is-native .db-app,
+html.is-native .db-main { background: var(--nv-bg); }
+html.is-native .db-top {
+  height: calc(56px + var(--nv-sat));
+  padding: var(--nv-sat) 16px 0 20px;
+  border-bottom: 0;
+  background: var(--nv-material);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  box-shadow: 0 .5px 0 transparent;
+  transition: box-shadow .2s ease;
+}
+html.is-native.nv-scrolled .db-top { box-shadow: 0 .5px 0 var(--nv-sep); }
+html.is-native .db-icon-btn,
+html.is-native .db-avatar {
+  background: rgba(255, 255, 255, .92);
+  box-shadow: var(--nv-lift);
+}
+html.is-native .db-icon-btn { width: 38px; height: 38px; }
+html.is-native .db-greet { font-size: 30px; font-weight: 800; letter-spacing: -0.8px; }
+html.is-native .db-content { padding: 10px 16px calc(130px + var(--nv-sab)); }
+
+html.is-native .db-side {
+  left: 14px;
+  right: 14px;
+  bottom: max(10px, calc(var(--nv-sab) - 16px));
+  padding: 6px;
+  border: 0;
+  border-radius: 34px;
+  background: rgba(255, 255, 255, .78);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  box-shadow: 0 16px 40px -14px rgba(11, 31, 63, .3), 0 0 0 .5px rgba(11, 31, 63, .08);
+}
+html.is-native .db-nav-item {
+  gap: 3px;
+  padding: 8px 2px 7px;
+  border-radius: 28px;
+  font-size: 10.5px;
+  color: #6B7C99;
+  transition: background .25s ease, color .2s ease, transform .28s var(--nv-spring);
+}
+html.is-native .db-nav-item:active { transform: scale(.94); }
+html.is-native .db-nav-item.is-active { background: rgba(0, 146, 255, .11); color: var(--blue); }
+html.is-native .db-toast { bottom: auto; }
+html.is-native .db-wallet {
+  background: var(--nv-card);
+  border-radius: var(--nv-radius);
+  box-shadow: var(--nv-lift);
+}
+html.is-native .db-wallet--add { background: transparent; box-shadow: none; }
+html.is-native .db-onb .btn-continue,
+html.is-native .db-onb a[class*="btn"] { border-radius: 999px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.is-native :is(.nv-push, .nv-pop) > * { animation: none !important; }
+  html.is-native.nv-device :is(#toastContainer .qwid-toast, #suToastHost .su-toast, #dbToastHost .db-toast) { animation-duration: .01s; }
+}

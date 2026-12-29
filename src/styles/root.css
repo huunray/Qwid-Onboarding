@@ -1,0 +1,3 @@
+/* React mounts into #root; keep it out of the layout so the page lays out exactly as when its
+   content sat directly in <body> (e.g. height: 100% chains from body). */
+#root { display: contents; }

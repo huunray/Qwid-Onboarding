@@ -1,0 +1,5 @@
+earth-day.jpg   NASA Earth Observatory, "Blue Marble" (land and oceans). Public domain.
+                Source: https://commons.wikimedia.org/wiki/File:Whole_world_-_land_and_oceans_12000.jpg
+earth-night.jpg NASA Earth Observatory / NOAA NGDC, "Black Marble" (the Earth at night, 2012). Public domain.
+                Source: https://commons.wikimedia.org/wiki/File:The_earth_at_night.jpg
+Both resized to 2048x1024 for the pricing page.
